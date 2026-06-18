@@ -975,19 +975,11 @@
         			//end filter
         			//var url = collection.url + "?page=" + page + "&results_per_page=" + pageSize + (query? "&q=" + JSON.stringify(query): "");
         			var url = collection.url;
-				var extra_params = options.extra_params || {};
-				if (options.paginationMode === "server") {
-					let extra_params_string = '';
-					for (const key in extra_params) {
-						if (Object.hasOwnProperty.call(extra_params, key)) {
-							const element = extra_params[key];
-							extra_params_string = extra_params_string + '&'+ key + '=' + element;
-						}
-					}
-					url = url + "?page=" + page + "&results_per_page=" + pageSize + extra_params_string + (query ? "&q=" + JSON.stringify(query) : "");
-				} else {
-					url = url + (query ? "?q=" + JSON.stringify(query) : "");
-				}
+        			if(options.paginationMode === "server"){
+        				url = url + "?page=" + page + "&results_per_page=" + pageSize + (query? "&q=" + JSON.stringify(query): "");
+        			}else{
+        				url = url + (query? "?q=" + JSON.stringify(query): "");
+        			}
         			
         			collection.fetch({
         				url: url,
@@ -1012,17 +1004,9 @@
 							}								
                     		
                         },
-                        error:function(collection, response, options){
+                        error:function(){
                         	var filter_error;
                             var errMsg = "ERROR: " + language.error_load_data;
-				try {
-									errMsg = response.responseJSON.error_message;
-								} catch (e) {
-
-								}
-								if (!errMsg) {
-									errMsg = "ERROR: " + language.error_load_data
-								}
                             element.html('<span style="color: red;">' + errMsg + '</span>');
                             
                             notifyEvent({
@@ -1273,8 +1257,7 @@
             return options;
         };
         
-        grobject.filter = function(query,extra_params){
-		options.extra_params= extra_params;
+        grobject.filter = function(query){
         	options.filters = query;
         	options.pagination.page = 1;
         	boundData();
